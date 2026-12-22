@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AVA – Lokaler Sicherheits-Snapshot</title>
+    <style>
+      body { font: 1rem system-ui, sans-serif; margin: 2rem auto; max-width: 48rem; padding: 0 1rem; }
+      dt { font-weight: 700; margin-top: 1rem; }
+      dd { margin: .25rem 0 0; }
+      #snapshot { border: 1px solid #bbb; border-radius: .5rem; margin-top: 1.5rem; padding: 1rem; }
+      #message { color: #555; }
+    </style>
+  </head>
+  <body>
+    <h1>Lokaler Sicherheits-Snapshot</h1>
+    <p>Snapshot-Datei auswählen, die auf dem Zielrechner mit <code>npx ava --safe-local-node</code> erstellt wurde.</p>
+    <label for="snapshot-file">Snapshot (JSON)</label>
+    <input id="snapshot-file" type="file" accept="application/json,.json">
+    <p id="message" aria-live="polite">Noch kein Snapshot geladen.</p>
+    <section id="snapshot" hidden>
+      <dl>
+        <dt>Erhebungszeit</dt><dd id="collected-at"></dd>
+        <dt>Quelle</dt><dd id="source"></dd>
+        <dt>Defender</dt><dd id="defender-status"></dd>
+        <dt>Firewall</dt><dd id="firewall-status"></dd>
+        <dt>Firewall-Profile</dt><dd id="profiles"></dd>
+      </dl>
+    </section>
+    <script>
+      const fileInput = document.querySelector('#snapshot-file');
+      const message = document.querySelector('#message');
+      const snapshotPanel = document.querySelector('#snapshot');
+
+      fileInput.addEventListener('change', async () => {
+        snapshotPanel.hidden = true;
+        const file = fileInput.files[0];
+        if (!file) return;
+
+        try {
+          const snapshot = JSON.parse(await file.text());
+          if (!snapshot || typeof snapshot.collectedAt !== 'string' ||
+              typeof snapshot.source !== 'string' || !snapshot.defender || !snapshot.firewall) {
+            throw new Error('Ungültiges Snapshot-Format');
+          }
+          document.querySelector('#collected-at').textContent = snapshot.collectedAt;
+          document.querySelector('#source').textContent = snapshot.source;
+          document.querySelector('#defender-status').textContent = snapshot.defender.status || 'unknown';
+          document.querySelector('#firewall-status').textContent = snapshot.firewall.status || 'unknown';
+          document.querySelector('#profiles').textContent = Array.isArray(snapshot.firewall.profiles)
+            ? snapshot.firewall.profiles.map((profile) => `${profile.name}: ${profile.status}`).join(', ') || 'unknown'
+            : 'unknown';
+          message.textContent = '';
+          snapshotPanel.hidden = false;
+        } catch {
+          message.textContent = 'Snapshot konnte nicht gelesen werden; bitte eine gültige JSON-Datei auswählen.';
+        }
+      });
+    </script>
+  </body>
+</html>
