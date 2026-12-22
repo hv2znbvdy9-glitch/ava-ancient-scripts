@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-const { collectLocalSnapshot } = require('../lib/local-snapshot');
+const { collectLocalSnapshot } = require('../src/local-snapshot');
 
 if (process.argv.length !== 3 || process.argv[2] !== '--safe-local-node') {
   console.error('Usage: ava --safe-local-node');

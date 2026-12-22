@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { collectLocalSnapshot } = require('../lib/local-snapshot');
+const { collectLocalSnapshot } = require('../src/local-snapshot');
 
 const now = () => new Date('2026-12-22T10:00:00.000Z');
 
