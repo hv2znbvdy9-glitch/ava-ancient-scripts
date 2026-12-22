@@ -1,0 +1,14 @@
+{
+  "name": "ava-ancient-scripts",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "ava": "./bin/ava.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
